@@ -1,7 +1,7 @@
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.shortcuts import render,redirect
-from django.contrib.auth import authenticate , login ,logout
-from .forms import Login_Form, Register_Form, User_PanelForm
+from django.contrib.auth import login, logout
+from .forms import LoginForm, RegisterForm
 
 
 def login_user(request):
@@ -9,22 +9,12 @@ def login_user(request):
     if request.user.is_authenticated:
         return redirect('blog:home')
 
-    form = Login_Form(request.POST or None)
+    form = LoginForm(request.POST or None)
 
     if request.method == "POST":
         if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username = username, password = password)
-
-            if user is not None:
-                login(request, user)
-                return redirect('blog:home')
-
-
-            else:
-
-                return form.add_error(None , "something went wrong")
+            login(request, form.user)
+            return redirect('blog:home')
 
 
     return render(request , 'user_app/login.html' , {'form':form})
@@ -41,13 +31,19 @@ def register_user(request):
     if request.user.is_authenticated:
         return redirect('blog:home')
 
-    form = Register_Form(request.POST or None)
+    form = RegisterForm(request.POST or None)
     if request.method == "POST":
         if form.is_valid():
+            phone_number = form.cleaned_data.get('phone_number')
             username = form.cleaned_data.get('username')
             email = form.cleaned_data.get('email')
             password = form.cleaned_data.get('password')
-            user = User.objects.create_user(username=username, email=email, password=password)
+            user = get_user_model().objects.create_user(
+                phone_number=phone_number,
+                username=username,
+                email=email,
+                password=password,
+            )
 
             login(request, user)
 
@@ -58,13 +54,3 @@ def register_user(request):
 
     return render(request , 'user_app/register.html' , {'form':form})
 
-
-
-
-def user_panel(request):
-    form = User_PanelForm(instance=request.user)
-    if request.method == "POST":
-        form = User_PanelForm(request.POST , instance=request.user)
-        if form.is_valid():
-            form.save()
-    return render(request, "user_app/user_panel.html", context={'form':form})

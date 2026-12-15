@@ -58,7 +58,7 @@
 
                     <div class="alert-warning">
 
-                        {% for errors in non_field_errors %}
+                        {% for errors in form.non_field_errors %}
 
                             {{ errors }}
 
@@ -71,34 +71,15 @@
 
                 {% endif %}
 
-            {% if form.username.errors %}
-
-
-
-                {% for errors in form.username.errors %}
-
-                    <div style="background-color: yellow">
-
-                    <p>{{ errors }}</p>
-
-                    </div>
-
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <div style="background-color: yellow">
+                            <p>{{ error }}</p>
+                        </div>
+                    {% endfor %}
                 {% endfor %}
-
-
-
-            {% endif %}
-
-            {% if form.password.errors %}
-
-                <div style="background-color: yellow">
-                     <p>{{ form.password.errors }}</p>
-
-                </div>
-
-            {% endif %}
-                <div class="wrap-input100 validate-input" data-validate="Enter username">
-                    {{ form.username }}
+                <div class="wrap-input100 validate-input" data-validate="Enter phone number">
+                    {{ form.phone_number }}
                     <span class="focus-input100" data-placeholder="&#xf207;"></span>
                 </div>
 
@@ -121,8 +102,8 @@
                 </div>
 
                 <div class="text-center p-t-90">
-                    <a class="txt1" href="#">
-                        Forgot Password?
+                    <a class="txt1" href="{% url 'user:register' %}">
+                        Create an account
                     </a>
                 </div>
             </form>

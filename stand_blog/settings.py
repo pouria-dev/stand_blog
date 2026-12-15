@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "user_app.apps.UserAppConfig",
 ]
 
+AUTH_USER_MODEL = "user_app.User"
+
 # ===============================
 # MIDDLEWARE
 # ===============================

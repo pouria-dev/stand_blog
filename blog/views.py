@@ -17,7 +17,6 @@ Decorators that used in this file
 """
 
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.models import User
 from .models import Article, Category, Comment , Like
 from .forms import Contact_Form, Comment_Form
 from django.core.paginator import Paginator

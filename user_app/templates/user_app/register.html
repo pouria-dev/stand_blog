@@ -49,7 +49,7 @@
 					</span>
 
                 <span class="login100-form-title p-b-34 p-t-27">
-						Log in
+						Register
 					</span>
 
 
@@ -58,7 +58,7 @@
 
                     <div class="alert-warning">
 
-                        {% for errors in non_field_errors %}
+                        {% for errors in form.non_field_errors %}
 
                             {{ errors }}
 
@@ -71,34 +71,26 @@
 
                 {% endif %}
 
-                {% if form.username.errors %}
-
-
-
-                    {% for errors in form.username.errors %}
-
+                {% for field in form %}
+                    {% for error in field.errors %}
                         <div style="background-color: yellow">
-
-                            <p>{{ errors }}</p>
-
+                            <p>{{ error }}</p>
                         </div>
-
                     {% endfor %}
-
-
-
-                {% endif %}
-
+                {% endfor %}
 
                 <div class="wrap-input100 validate-input" data-validate="Enter username">
                     {{ form.username }}
                     <span class="focus-input100" data-placeholder="&#xf207;"></span>
 
                 </div>
-
-                <div class="wrap-input100 validate-input" data-validate="Enter password">
+                <div class="wrap-input100 validate-input" data-validate="Enter phone number">
+                    {{ form.phone_number }}
+                    <span class="focus-input100" data-placeholder="&#xf207;"></span>
+                </div>
+                <div class="wrap-input100 validate-input" data-validate="Enter email">
                     {{ form.email }}
-                    <span class="focus-input100" data-placeholder=""></span>
+                    <span class="focus-input100" data-placeholder="&#xf207;"></span>
                 </div>
 
                 <div class="wrap-input100 validate-input" data-validate="Enter password">
@@ -121,13 +113,13 @@
 
                 <div class="container-login100-form-btn">
                     <button class="login100-form-btn">
-                        Login
+                        Register
                     </button>
                 </div>
 
                 <div class="text-center p-t-90">
-                    <a class="txt1" href="#">
-                        Forgot Password?
+                    <a class="txt1" href="{% url 'user:login' %}">
+                        Already have an account?
                     </a>
                 </div>
             </form>
