@@ -6,6 +6,7 @@ from django.urls import reverse
 from .forms import LoginForm, RegisterForm
 
 
+#Athentication form tests
 class AuthenticationFormTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
@@ -72,7 +73,7 @@ class AuthenticationViewTests(TestCase):
         self.assertContains(response, 'name="phone_number"', html=False)
         self.assertContains(response, 'name="password2"', html=False)
 
-
+#User model tests
 class UserManagerTests(TestCase):
     def test_create_user(self):
         User = get_user_model()
@@ -157,3 +158,23 @@ class UserManagerTests(TestCase):
                 password="password",
             )
 
+#Dashboard view test
+class UserDashBoardViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="testuser",
+            phone_number="1234567890",
+            email="testuser@example.com",
+            password="secure-password"
+        )
+
+    def test_dashboard_view_requires_login(self):
+        response = self.client.get(reverse("user:dashboard"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("user:login"), response.url)
+
+    def test_dashboard_view_authenticated_user(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("user:dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Welcome to your dashboard, testuser!")

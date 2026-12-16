@@ -1,0 +1,597 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .dashboard-page {
+        --dash-ink: #172a35;
+        --dash-muted: #82909a;
+        --dash-line: #e9eef0;
+        --dash-teal: #167c79;
+        --dash-coral: #f27b62;
+        background: #f5f8f8;
+        color: var(--dash-ink);
+        font-family: "Roboto", sans-serif;
+        min-height: 100vh;
+        padding: 48px 0 84px;
+    }
+
+    .dashboard-page * {
+        box-sizing: border-box;
+    }
+
+    .dashboard-shell {
+        margin: 0 auto;
+        max-width: 1180px;
+        padding: 0 24px;
+    }
+
+    .dashboard-topline {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 32px;
+    }
+
+    .dashboard-eyebrow {
+        color: var(--dash-teal);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        margin: 0 0 8px;
+        text-transform: uppercase;
+    }
+
+    .dashboard-topline h1 {
+        color: var(--dash-ink);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -.04em;
+        margin: 0;
+    }
+
+    .dashboard-topline .dashboard-greeting {
+        color: var(--dash-muted);
+        font-size: 14px;
+        margin: 7px 0 0;
+    }
+
+    .dashboard-profile {
+        align-items: center;
+        background: #fff;
+        border: 1px solid var(--dash-line);
+        border-radius: 999px;
+        color: var(--dash-ink);
+        display: inline-flex;
+        gap: 11px;
+        padding: 7px 16px 7px 7px;
+        text-decoration: none;
+    }
+
+    .dashboard-avatar {
+        align-items: center;
+        background: #e4f3f1;
+        border-radius: 50%;
+        color: var(--dash-teal);
+        display: inline-flex;
+        font-size: 14px;
+        font-weight: 700;
+        height: 36px;
+        justify-content: center;
+        width: 36px;
+    }
+
+    .dashboard-profile span:last-child {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .dashboard-layout {
+        align-items: start;
+        display: grid;
+        gap: 26px;
+        grid-template-columns: minmax(0, 1fr) 286px;
+    }
+
+    .dashboard-main,
+    .dashboard-aside {
+        min-width: 0;
+    }
+
+    .dashboard-hero {
+        background: linear-gradient(118deg, #173943 0%, #126f6e 100%);
+        border-radius: 18px;
+        color: #fff;
+        min-height: 230px;
+        overflow: hidden;
+        padding: 34px 38px;
+        position: relative;
+    }
+
+    .dashboard-hero::before,
+    .dashboard-hero::after {
+        border: 1px solid rgba(255, 255, 255, .13);
+        border-radius: 50%;
+        content: "";
+        height: 300px;
+        position: absolute;
+        right: -72px;
+        top: -160px;
+        width: 300px;
+    }
+
+    .dashboard-hero::after {
+        height: 205px;
+        right: -25px;
+        top: -112px;
+        width: 205px;
+    }
+
+    .dashboard-hero-content {
+        max-width: 550px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .dashboard-hero .dashboard-eyebrow {
+        color: #a5e0d5;
+        margin-bottom: 13px;
+    }
+
+    .dashboard-hero h2 {
+        color: #fff;
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 700;
+        letter-spacing: -.04em;
+        line-height: 1.2;
+        margin: 0 0 12px;
+    }
+
+    .dashboard-hero p:not(.dashboard-eyebrow) {
+        color: rgba(255, 255, 255, .74);
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+        max-width: 450px;
+    }
+
+    .dashboard-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 23px;
+    }
+
+    .dashboard-button {
+        align-items: center;
+        background: #f4a17f;
+        border-radius: 7px;
+        color: #173943;
+        display: inline-flex;
+        font-size: 12px;
+        font-weight: 700;
+        justify-content: center;
+        padding: 11px 16px;
+        text-decoration: none;
+        transition: transform .18s ease, background .18s ease;
+    }
+
+    .dashboard-button:hover {
+        background: #ffb08d;
+        color: #173943;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+
+    .dashboard-button-secondary {
+        background: rgba(255, 255, 255, .1);
+        border: 1px solid rgba(255, 255, 255, .25);
+        color: #fff;
+    }
+
+    .dashboard-button-secondary:hover {
+        background: rgba(255, 255, 255, .18);
+        color: #fff;
+    }
+
+    .dashboard-stats {
+        display: grid;
+        gap: 15px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 18px 0 27px;
+    }
+
+    .dashboard-stat,
+    .dashboard-card,
+    .dashboard-aside-card {
+        background: #fff;
+        border: 1px solid var(--dash-line);
+        border-radius: 13px;
+        box-shadow: 0 7px 24px rgba(27, 55, 62, .035);
+    }
+
+    .dashboard-stat {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+        min-height: 96px;
+        padding: 19px 22px;
+    }
+
+    .dashboard-stat-icon {
+        align-items: center;
+        background: #e9f5f3;
+        border-radius: 10px;
+        color: var(--dash-teal);
+        display: inline-flex;
+        flex: 0 0 43px;
+        height: 43px;
+        justify-content: center;
+    }
+
+    .dashboard-stat-icon.coral {
+        background: #fff0ec;
+        color: var(--dash-coral);
+    }
+
+    .dashboard-stat-icon svg {
+        height: 20px;
+        width: 20px;
+    }
+
+    .dashboard-stat-label {
+        color: var(--dash-muted);
+        font-size: 12px;
+        margin: 0 0 5px;
+    }
+
+    .dashboard-stat-value {
+        color: var(--dash-ink);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -.04em;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .dashboard-card {
+        margin-top: 18px;
+        padding: 24px;
+    }
+
+    .dashboard-card-heading {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .dashboard-card-heading h3,
+    .dashboard-aside-card h3 {
+        color: var(--dash-ink);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+        margin: 0;
+    }
+
+    .dashboard-card-heading a,
+    .dashboard-text-link {
+        color: var(--dash-teal);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .dashboard-activity {
+        border-top: 1px solid var(--dash-line);
+        display: flex;
+        gap: 14px;
+        padding: 17px 0;
+    }
+
+    .dashboard-activity:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .dashboard-activity:last-child {
+        padding-bottom: 0;
+    }
+
+    .dashboard-activity-mark {
+        align-items: center;
+        background: #fff0ec;
+        border-radius: 50%;
+        color: var(--dash-coral);
+        display: inline-flex;
+        flex: 0 0 34px;
+        height: 34px;
+        justify-content: center;
+    }
+
+    .dashboard-activity-mark svg {
+        height: 16px;
+        width: 16px;
+    }
+
+    .dashboard-activity-body {
+        min-width: 0;
+    }
+
+    .dashboard-activity-body p {
+        color: #465861;
+        font-size: 13px;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    .dashboard-activity-body a {
+        color: var(--dash-ink);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .dashboard-activity-body a:hover,
+    .dashboard-card-heading a:hover,
+    .dashboard-text-link:hover {
+        color: var(--dash-teal);
+        text-decoration: underline;
+    }
+
+    .dashboard-activity-body time {
+        color: #9aa5aa;
+        display: block;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .dashboard-empty {
+        background: #f7faf9;
+        border-radius: 9px;
+        color: var(--dash-muted);
+        font-size: 13px;
+        line-height: 1.7;
+        padding: 16px;
+    }
+
+    .dashboard-aside-card {
+        margin-bottom: 16px;
+        padding: 22px;
+    }
+
+    .dashboard-aside-card h3 {
+        margin-bottom: 16px;
+    }
+
+    .dashboard-reading-item {
+        border-top: 1px solid var(--dash-line);
+        padding: 14px 0;
+    }
+
+    .dashboard-reading-item:first-of-type {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .dashboard-reading-item:last-of-type {
+        padding-bottom: 0;
+    }
+
+    .dashboard-reading-item a {
+        color: var(--dash-ink);
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+        text-decoration: none;
+    }
+
+    .dashboard-reading-item a:hover {
+        color: var(--dash-teal);
+    }
+
+    .dashboard-reading-item span {
+        color: var(--dash-muted);
+        display: block;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .dashboard-account {
+        background: #f0f7f6;
+        border: 1px solid #e1efed;
+    }
+
+    .dashboard-account p {
+        color: #60737a;
+        font-size: 12px;
+        line-height: 1.7;
+        margin: -5px 0 14px;
+    }
+
+    @media (max-width: 850px) {
+        .dashboard-layout {
+            grid-template-columns: minmax(0, 1fr) 250px;
+        }
+
+        .dashboard-hero {
+            padding: 30px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .dashboard-page {
+            padding: 32px 0 56px;
+        }
+
+        .dashboard-shell {
+            padding: 0 16px;
+        }
+
+        .dashboard-topline {
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .dashboard-topline h1 {
+            font-size: 24px;
+        }
+
+        .dashboard-profile {
+            padding-right: 7px;
+        }
+
+        .dashboard-profile span:last-child {
+            display: none;
+        }
+
+        .dashboard-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-aside {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-aside-card {
+            margin-bottom: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .dashboard-topline {
+            margin-bottom: 22px;
+        }
+
+        .dashboard-topline .dashboard-greeting {
+            max-width: 240px;
+        }
+
+        .dashboard-hero {
+            min-height: 0;
+            padding: 25px 22px;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 25px;
+        }
+
+        .dashboard-stats {
+            gap: 10px;
+        }
+
+        .dashboard-stat {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 128px;
+            padding: 15px;
+        }
+
+        .dashboard-card {
+            padding: 19px;
+        }
+
+        .dashboard-aside {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="dashboard-page">
+    <div class="dashboard-shell">
+        <div class="dashboard-topline">
+            <div>
+                <p class="dashboard-eyebrow">Your space</p>
+                <h1>Dashboard</h1>
+                <p class="dashboard-greeting">A little home for your reading and conversations.</p>
+            </div>
+            <a class="dashboard-profile" href="{% url 'user:logout' %}" aria-label="Log out {{ request.user.username }}">
+                <span class="dashboard-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+                <span>{{ request.user.username }} · Log out</span>
+            </a>
+        </div>
+
+        <div class="dashboard-layout">
+            <section class="dashboard-main" aria-label="Your dashboard overview">
+                <div class="dashboard-hero">
+                    <div class="dashboard-hero-content">
+                        <p class="dashboard-eyebrow">Good to have you back</p>
+                        <h2>Welcome to your dashboard, {{ request.user.username }}!</h2>
+                        <p>Your favorite reads and recent conversations are all in one place. Find something new to enjoy today.</p>
+                        <div class="dashboard-hero-actions">
+                            <a class="dashboard-button" href="{% url 'blog:list' %}">Explore the blog <span aria-hidden="true">&nbsp;↗</span></a>
+                            <a class="dashboard-button dashboard-button-secondary" href="{% url 'blog:home' %}">Back to home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-stats" aria-label="Your activity totals">
+                    <article class="dashboard-stat">
+                        <span class="dashboard-stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
+                        </span>
+                        <div>
+                            <p class="dashboard-stat-label">Saved articles</p>
+                            <p class="dashboard-stat-value">{{ liked_count }}</p>
+                        </div>
+                    </article>
+                    <article class="dashboard-stat">
+                        <span class="dashboard-stat-icon coral" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>
+                        </span>
+                        <div>
+                            <p class="dashboard-stat-label">Conversations</p>
+                            <p class="dashboard-stat-value">{{ comment_count }}</p>
+                        </div>
+                    </article>
+                </div>
+
+                <section class="dashboard-card" aria-labelledby="activity-heading">
+                    <div class="dashboard-card-heading">
+                        <h3 id="activity-heading">Recent conversations</h3>
+                        <a href="{% url 'blog:list' %}">Find a story <span aria-hidden="true">→</span></a>
+                    </div>
+                    {% for comment in recent_comments %}
+                        <article class="dashboard-activity">
+                            <span class="dashboard-activity-mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/></svg>
+                            </span>
+                            <div class="dashboard-activity-body">
+                                <p>You joined the conversation on <a href="{{ comment.article.get_absolute_url }}">{{ comment.article.title }}</a>: “{{ comment.text|truncatechars:105 }}”</p>
+                                <time datetime="{{ comment.created|date:'c' }}">{{ comment.created|date:"M j, Y" }}</time>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="dashboard-empty">No conversations yet. Stop by an article and share what you think.</div>
+                    {% endfor %}
+                </section>
+            </section>
+
+            <aside class="dashboard-aside" aria-label="Reading list and account">
+                <section class="dashboard-aside-card" aria-labelledby="reading-heading">
+                    <h3 id="reading-heading">Your reading list</h3>
+                    {% for like in saved_articles %}
+                        <div class="dashboard-reading-item">
+                            <a href="{{ like.article.get_absolute_url }}">{{ like.article.title }}</a>
+                            <span>Saved article</span>
+                        </div>
+                    {% empty %}
+                        <div class="dashboard-empty">Stories you like will find a home here. Explore the blog to get started.</div>
+                    {% endfor %}
+                    <p style="margin: 17px 0 0;"><a class="dashboard-text-link" href="{% url 'blog:list' %}">Browse all stories →</a></p>
+                </section>
+
+                <section class="dashboard-aside-card dashboard-account" aria-labelledby="account-heading">
+                    <h3 id="account-heading">Your account</h3>
+                    <p>Signed in as <strong>{{ request.user.username }}</strong>. Keep exploring, saving stories, and joining the conversation.</p>
+                    <a class="dashboard-text-link" href="{% url 'user:logout' %}">Log out →</a>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+{% endblock content %}

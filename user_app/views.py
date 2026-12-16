@@ -54,3 +54,19 @@ def register_user(request):
 
     return render(request , 'user_app/register.html' , {'form':form})
 
+
+def dashboard_view(request):
+    if not request.user.is_authenticated:
+        return redirect('user:login')
+
+    context = {
+        'comment_count': request.user.comments.count(),
+        'liked_count': request.user.likes.count(),
+        'recent_comments': request.user.comments.select_related(
+            'article'
+        ).order_by('-created')[:4],
+        'saved_articles': request.user.likes.select_related(
+            'article'
+        ).order_by('-pk')[:4],
+    }
+    return render(request, 'user_app/dashboard.html', context)

@@ -10,6 +10,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.forms import ValidationError
 
+from user_app.models import User
+
 
 
 class LoginForm(forms.Form):
@@ -97,6 +99,9 @@ class RegisterForm(forms.ModelForm):
 
 
 
-
+class DashboardForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ('username' , 'email' , 'phone_number')
 
 

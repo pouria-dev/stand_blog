@@ -56,7 +56,7 @@
             <div class="navbar-left" style="display: flex;align-items: center;gap: 20px;">
 
                 {% if request.user.is_authenticated %}
-                    {% comment %} <a href="{% url 'user:profile' %}"> {% endcomment %}
+                    <a href="{% url 'user:dashboard' %}">
                         <svg xmlns="http://www.w3.org/2000/svg"
                              width="28" height="28"
                              fill="currentColor"
